@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Control de Altura</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Firebase v8 -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+body{
+  font-family: 'Segoe UI', sans-serif;
+  background:#f3f6fb;
+  margin:0;
+}
+
+.container{
+  display:flex;
+  gap:40px;
+  padding:40px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+.card{
+  background:white;
+  width:420px;
+  border-radius:30px;
+  padding:35px;
+  box-shadow:0 15px 30px rgba(0,0,0,.1);
+}
+
+.status{
+  display:inline-block;
+  padding:6px 16px;
+  border-radius:20px;
+  font-size:13px;
+  margin-bottom:15px;
+}
+
+.ok{background:#e4f8ed;color:#1a9b59;}
+.off{background:#fde4e4;color:#c0392b;}
+
+h1{color:#002b5b;margin:10px 0;}
+h2{color:#f07c22;margin-top:5px;}
+
+.info{
+  background:#f9fbff;
+  padding:20px;
+  border-radius:20px;
+  margin-top:25px;
+  font-size:14px;
+}
+
+.panel h1{
+  text-align:center;
+  border-bottom:4px solid #f07c22;
+  padding-bottom:10px;
+}
+
+.grafico{
+  background:#f3f6fb;
+  height:170px;
+  border-radius:20px;
+  margin:25px 0;
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+}
+
+.caja{
+  width:60px;
+  height:40px;
+  background:#f07c22;
+  border-radius:8px;
+}
+
+.linea{
+  width:4px;
+  height:120px;
+  background:#9aa7b5;
+}
+
+.botones{
+  display:flex;
+  gap:15px;
+}
+
+button{
+  flex:1;
+  padding:20px;
+  border:none;
+  border-radius:20px;
+  font-size:15px;
+  cursor:pointer;
+}
+
+.subir{background:#002b5b;color:white;}
+.bajar{background:#e9edf4;color:#002b5b;}
+
+.altura{
+  margin-top:30px;
+  background:#eef5ff;
+  border-radius:20px;
+  padding:25px;
+  text-align:center;
+}
+
+.altura span{
+  font-size:42px;
+  font-weight:bold;
+  color:#002b5b;
+}
+
+.mm{color:#7aa7ff;font-size:18px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- PANEL IZQUIERDO -->
+<div class="card">
+  <div id="estado" class="status off">🔴 DESCONECTADO</div>
+
+  <h1>TECNOLÓGICO<br>UNIVERSITARIO<br>VIDA NUEVA</h1>
+  <h2>CONTROL DE ALTURA</h2>
+
+  <div class="info">
+    <b>ASIGNATURA:</b><br>
+    AUTOMATIZACIÓN DE PROCESOS INDUSTRIALES<br><br>
+
+    <b>CÓDIGO:</b><br>
+    25261861<br><br>
+
+    <b>DOCENTE:</b><br>
+    ING. CARLOS RODRIGO RUIZ GUANGAJE MG.
+  </div>
+</div>
+
+<!-- PANEL DERECHO -->
+<div class="card panel">
+  <h1>PANEL DE CONTROL</h1>
+
+  <div class="grafico">
+    <div class="linea"></div>
+    <div class="caja"></div>
+  </div>
+
+  <div class="botones">
+    <button class="subir" onclick="subir()">▲<br>SUBIR</button>
+    <button class="bajar" onclick="bajar()">▼<br>BAJAR</button>
+  </div>
+
+  <div class="altura">
+    ALTURA ACTUAL<br><br>
+    <span id="altura">0.00</span> <span class="mm">mm</span>
+  </div>
+</div>
+
+</div>
+
+<script>
+// 🔥 FIREBASE CONFIG (TUS DATOS)
+firebase.initializeApp({
+  apiKey: "AIzaSyBTcuZkmlPaRD72Boy6qPAYzYD37EIlDp8",
+  databaseURL: "https://data-base-38e16-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+const motorRef = db.ref("motor");
+
+// ESTADO CONEXIÓN
+db.ref(".info/connected").on("value", snap=>{
+  const e=document.getElementById("estado");
+  if(snap.val()){
+    e.className="status ok";
+    e.innerHTML="🟢 SISTEMA CONECTADO";
+  }else{
+    e.className="status off";
+    e.innerHTML="🔴 DESCONECTADO";
+  }
+});
+
+// BOTONES
+function subir(){ motorRef.update({comando:"R"}); }
+function bajar(){ motorRef.update({comando:"L"}); }
+
+// ALTURA
+motorRef.child("posicion_s").on("value", snap=>{
+  if(snap.exists()){
+    document.getElementById("altura").innerText =
+      parseFloat(snap.val()).toFixed(2);
+  }
+});
+</script>
+
+</body>
+</html>
